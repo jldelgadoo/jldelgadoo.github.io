@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rendimiento de animaciones | José Luis Delgado</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f172a;--soft:#64748b;--accent:#0ea5e9;--bg:#f0f2f4}
+body{margin:0;font-family:Inter,-apple-system,sans-serif;line-height:1.65;color:var(--ink);background:var(--bg)}
+header{background:#080a0f;color:#fff;padding:1rem 1.5rem}header a{color:#fff;text-decoration:none;font-weight:600}
+main{max-width:860px;margin:2rem auto;padding:0 1.25rem 4rem}
+.actions{display:flex;gap:.75rem;flex-wrap:wrap;margin:0 0 1.5rem}
+.actions a{padding:.55rem 1rem;border:1px solid rgba(0,0,0,.15);border-radius:8px;background:#fff;color:var(--ink);text-decoration:none;font-weight:600}
+.actions a:hover{border-color:var(--accent)}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.2}h2{margin-top:2.2rem}
+code{font-family:'Roboto Mono',monospace;font-size:.88em;background:#e2e8f0;padding:.1em .35em;border-radius:4px}
+pre{background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:8px;overflow:auto}pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}th,td{border:1px solid rgba(0,0,0,.12);padding:.5rem .7rem;text-align:left;vertical-align:top}th{background:#e2e8f0}
+blockquote{border-left:3px solid var(--accent);margin-left:0;padding-left:1rem;color:var(--soft)}
+a{color:#0369a1}
+</style></head><body>
+<header><a href="/es/index.html#skills">&larr; Skills abiertas | José Luis Delgado</a></header>
+<main>
+<p class="actions"><a href="/skills/rendimiento-animaciones.zip" download>Descargar ZIP</a><a href="/skills/rendimiento-animaciones/SKILL.md" download>Descargar SKILL.md</a><a href="https://github.com/jldelgadoo/rendimiento-animaciones-skill" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+<h1>Rendimiento de animaciones</h1>
+<p>Basado en el skill <code>animation-performance</code> de Emil Kowalski (MIT, https://github.com/emilkowalski/skills). Reescritura y adaptación propias en español.</p>
+<h2>Qué hace</h2>
+<p>Una sola cosa: lograr que el movimiento llegue en cada cuadro. No elige curvas ni duraciones, no decide si el movimiento debe existir y no cubre los hilos de React Native. La pregunta nunca es "¿se ve bien?", sino "¿cada cuadro termina a tiempo?".</p>
+<h2>Postura</h2>
+<p>El MacBook del desarrollador es el dispositivo menos representativo. La vara es un teléfono de gama media, y en una pantalla de 120 Hz el presupuesto se reduce a la mitad.</p>
+<p>Dos modos de fallar, el primero es peor:
+1. <strong>"En mi máquina va fluido."</strong> Un equipo rápido oculta casi todos los problemas.
+2. <strong>Rociar <code>will-change</code> y dar por arreglado.</strong> Es el último paso, no el primero. La mayoría de las trabas vienen de la propiedad equivocada o de un hilo principal ocupado, y <code>will-change</code> no corrige ninguna de las dos.</p>
+<h2>Reglas duras</h2>
+<ol>
+<li><strong><code>transform</code> y <code>opacity</code> por defecto.</strong> Cualquier otra propiedad necesita una razón. Si una más barata da el mismo resultado visual, usarla.</li>
+<li><strong>Nombrar la causa antes de cambiar código.</strong> "Agregué <code>will-change</code> y parece más fluido" no es un diagnóstico.</li>
+<li><strong>Nunca concluir "está bien" desde una máquina rápida.</strong> Decir qué se verificó leyendo código y qué requiere una grabación en un dispositivo real.</li>
+<li><strong>Nunca <code>transition: all</code>.</strong> Listar las propiedades exactas.</li>
+<li><strong>No cambiar corrección por una optimización de mejor esfuerzo.</strong> La aceleración por hardware es algo que el navegador puede conceder. Qué propiedades se animan es algo que se controla.</li>
+</ol>
+<h2>Tabla de síntomas</h2>
+<table>
+<thead>
+<tr>
+<th>Problema</th>
+<th>Solución</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>La animación se entrecorta</td>
+<td>Animar <code>transform</code> u <code>opacity</code>, no <code>width</code>, <code>height</code>, <code>top</code> ni <code>margin</code></td>
+</tr>
+<tr>
+<td>La sombra animada se traba</td>
+<td><code>filter: drop-shadow()</code> (se compone en Chrome; medir en otros motores)</td>
+</tr>
+<tr>
+<td>La traba ocurre solo al navegar o cargar</td>
+<td>Pasar la animación a CSS o WAAPI para que corra fuera del hilo principal</td>
+</tr>
+<tr>
+<td><code>x</code> o <code>y</code> de Motion pierden cuadros</td>
+<td>Subir a <code>motion</code> 14.2 o más, o animar la cadena <code>transform</code> completa</td>
+</tr>
+<tr>
+<td>Animación manual en React que pierde cuadros</td>
+<td>Escribir en <code>ref.current.style</code>, no en el estado</td>
+</tr>
+<tr>
+<td>El arrastre se pone lento al crecer la lista</td>
+<td>Dejar de animar una variable CSS heredada y escribir <code>transform</code> directo</td>
+</tr>
+<tr>
+<td>Transición con desenfoque lenta (sobre todo en Safari)</td>
+<td>Mantener <code>blur()</code> bajo 20 px</td>
+</tr>
+<tr>
+<td>Se animan propiedades inesperadas</td>
+<td>Reemplazar <code>transition: all</code> por propiedades explícitas</td>
+</tr>
+<tr>
+<td>El elemento se corre 1 px al empezar o terminar</td>
+<td><code>will-change: transform</code>, solo cuando se vea el problema</td>
+</tr>
+</tbody>
+</table>
+<h2>Presupuesto de cuadro</h2>
+<p>60 fps da 16,7 ms por cuadro; a 120 Hz son 8 ms. Diseñar contra el número menor. Un recálculo de layout en una página compleja puede pasar de 100 ms, y eso no es un cuadro perdido sino una docena.</p>
+<p>Dos cosas deciden si se cumple el presupuesto: <strong>qué se anima</strong> (cuánto trabajo cuesta cada cuadro) y <strong>dónde corre</strong> (si algo más puede bloquearlo).</p>
+<h2>Qué se anima</h2>
+<p>El navegador ejecuta hasta tres pasos: layout (tamaño y posición de cada elemento), paint (dibujar capas) y composite (poner las capas en pantalla).</p>
+<table>
+<thead>
+<tr>
+<th>Nivel</th>
+<th>Propiedades</th>
+<th>Costo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Solo composición</td>
+<td><code>transform</code>, <code>opacity</code></td>
+<td>El más barato; el navegador las promueve a su propia capa</td>
+</tr>
+<tr>
+<td>Pintado y composición</td>
+<td><code>box-shadow</code>, <code>border-radius</code>, <code>color</code></td>
+<td>Sin remedir, pero con redibujo cada cuadro</td>
+</tr>
+<tr>
+<td>Layout, pintado y composición</td>
+<td><code>width</code>, <code>height</code>, <code>padding</code>, <code>margin</code>, <code>top</code>, <code>left</code>, <code>border-width</code></td>
+<td>El más caro; un elemento que crece mueve a todos sus vecinos</td>
+</tr>
+</tbody>
+</table>
+<p>Cambiar de nivel hacia abajo:
+- en vez de <code>width</code>, <code>height</code> o <code>padding</code> para crecer o encoger: <code>scale()</code>;
+- en vez de <code>top</code>, <code>left</code> o <code>margin</code> para mover: <code>translate()</code> (los porcentajes son relativos al propio elemento);
+- en vez de alternar <code>display</code> o <code>visibility</code>: <code>opacity</code>, y luego <code>visibility: hidden</code> al terminar para que no capture clics;
+- en vez de <code>box-shadow</code>: <code>filter: drop-shadow(...)</code>, que Chrome compone; en otros motores puede repintar, así que medir.</p>
+<p>Animar el <code>margin-left</code> de una barra lateral empuja el contenido cada cuadro. <code>translateX</code> no.</p>
+<h2>Dónde corre</h2>
+<p>JavaScript siempre corre en el hilo principal. Una animación impulsada por <code>requestAnimationFrame</code> (incluidas las animaciones de layout de Motion) pierde cuadros cuando el navegador está cargando una página o ejecutando scripts. Las animaciones CSS de <code>transform</code> y <code>opacity</code> corren en el compositor, fuera del hilo principal, y siguen fluidas.
+- Animaciones predeterminadas: CSS o la API de animaciones web (<code>element.animate</code>).
+- Animaciones dinámicas e interrumpibles: JavaScript.
+- Con Motion antes de 14.2, usar la cadena <code>transform</code> completa para tener aceleración. Siguen en el hilo principal en toda versión: animaciones de layout (<code>layout</code>, <code>layoutId</code>), <code>onUpdate</code>, <code>transformTemplate</code>, inercia y valores impulsados cada cuadro por un valor de movimiento (arrastre, <code>useTransform</code>).
+- En React, un valor que cambia cada cuadro se escribe en <code>ref.current.style</code>, no en el estado.
+- Una variable CSS cambiada en el padre recalcula el estilo de todos los hijos.</p>
+<h2>Procedimiento</h2>
+<ol>
+<li>Identificar el síntoma en la tabla.</li>
+<li>Listar las propiedades que se animan y clasificarlas por nivel.</li>
+<li>Ver si corre en el hilo principal y qué más lo ocupa.</li>
+<li>Nombrar la causa, aplicar el cambio mínimo y volver a medir en un dispositivo real (grabar con el panel Performance).</li>
+<li>Dejar <code>will-change</code> para el final, solo si se observa el corrimiento de 1 px.</li>
+</ol>
+<h2>Formato de entrega</h2>
+<p>Tabla con problema, causa (del catálogo), arreglo con <code>archivo:línea</code> y cómo se verificó (código o dispositivo).</p>
+<h2>Relacionados</h2>
+<p>Revisar animaciones, quitar animaciones, sensación nativa en el móvil.</p>
+</main></body></html>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estrategia de pruebas | José Luis Delgado</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f172a;--soft:#64748b;--accent:#0ea5e9;--bg:#f0f2f4}
+body{margin:0;font-family:Inter,-apple-system,sans-serif;line-height:1.65;color:var(--ink);background:var(--bg)}
+header{background:#080a0f;color:#fff;padding:1rem 1.5rem}header a{color:#fff;text-decoration:none;font-weight:600}
+main{max-width:860px;margin:2rem auto;padding:0 1.25rem 4rem}
+.actions{display:flex;gap:.75rem;flex-wrap:wrap;margin:0 0 1.5rem}
+.actions a{padding:.55rem 1rem;border:1px solid rgba(0,0,0,.15);border-radius:8px;background:#fff;color:var(--ink);text-decoration:none;font-weight:600}
+.actions a:hover{border-color:var(--accent)}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.2}h2{margin-top:2.2rem}
+code{font-family:'Roboto Mono',monospace;font-size:.88em;background:#e2e8f0;padding:.1em .35em;border-radius:4px}
+pre{background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:8px;overflow:auto}pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}th,td{border:1px solid rgba(0,0,0,.12);padding:.5rem .7rem;text-align:left;vertical-align:top}th{background:#e2e8f0}
+blockquote{border-left:3px solid var(--accent);margin-left:0;padding-left:1rem;color:var(--soft)}
+a{color:#0369a1}
+</style></head><body>
+<header><a href="/es/index.html#skills">&larr; Skills abiertas | José Luis Delgado</a></header>
+<main>
+<p class="actions"><a href="/skills/test-strategy.zip" download>Descargar ZIP</a><a href="/skills/test-strategy/SKILL.md" download>Descargar SKILL.md</a><a href="https://github.com/jldelgadoo/test-strategy-skill" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+<h1>Estrategia de pruebas</h1>
+<p>Fuentes: wiki de Software Architecture Design (Test Pyramid, TDD, Test Double, Consumer-Driven Contract Testing). Resumen y reescritura propia.</p>
+<h2>Pirámide de pruebas</h2>
+<p>Muchas pruebas unitarias rápidas en la base, menos de integración en el medio y pocas de extremo a extremo (E2E) arriba. Cuanto más arriba, más lentas, más frágiles y más caras de depurar, pero cubren más sistema real.
+- Regla: probar cada riesgo en el nivel más bajo que lo detecte.
+- Antipatrón del cono de helado: pocas unitarias y muchas pruebas manuales o E2E. Produce suites lentas y poco confiables.
+- Pruebas de integración acotadas (una costura a la vez) mejor que amplias. Contenedores de prueba (Testcontainers) para bases de datos y colas reales.</p>
+<h2>Qué va en cada nivel</h2>
+<table>
+<thead>
+<tr>
+<th>Nivel</th>
+<th>Prueba</th>
+<th>Velocidad</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unitaria</td>
+<td>Lógica de negocio aislada</td>
+<td>ms</td>
+<td>Cálculo de copago, reglas de validación</td>
+</tr>
+<tr>
+<td>Integración acotada</td>
+<td>Una costura con su dependencia real</td>
+<td>segundos</td>
+<td>Repositorio contra una base de datos real en contenedor</td>
+</tr>
+<tr>
+<td>Contrato</td>
+<td>Acuerdo entre consumidor y proveedor</td>
+<td>segundos</td>
+<td>API de la aseguradora, mensajes entre servicios</td>
+</tr>
+<tr>
+<td>E2E</td>
+<td>Flujo crítico completo</td>
+<td>minutos</td>
+<td>Solicitar, calcular y confirmar un copago</td>
+</tr>
+</tbody>
+</table>
+<p>Reservar E2E para pocos recorridos críticos.</p>
+<h2>TDD</h2>
+<p>Ciclo rojo, verde, refactor (Kent Beck): escribir una prueba que falla, hacer lo mínimo para pasarla, refactorizar con la red de seguridad. Beneficios: diseño guiado por el uso, cobertura natural y cambios con confianza. Hay estilo "sociable" (con colaboradores reales) y "solitario" (con dobles). Preferir sociable cuando el costo sea bajo, porque acopla menos a la implementación.</p>
+<h2>Dobles de prueba (taxonomía de Meszaros)</h2>
+<table>
+<thead>
+<tr>
+<th>Doble</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dummy</td>
+<td>Rellena un parámetro que no se usa.</td>
+</tr>
+<tr>
+<td>Stub</td>
+<td>Devuelve respuestas fijas para controlar la entrada.</td>
+</tr>
+<tr>
+<td>Spy</td>
+<td>Stub que además registra cómo se lo llamó.</td>
+</tr>
+<tr>
+<td>Mock</td>
+<td>Tiene expectativas programadas y falla si no se cumplen.</td>
+</tr>
+<tr>
+<td>Fake</td>
+<td>Implementación funcional simplificada (base en memoria).</td>
+</tr>
+</tbody>
+</table>
+<p>Verificar estado (resultado) es menos frágil que verificar comportamiento (qué métodos se llamaron). Abusar de los mocks acopla la prueba a la implementación y rompe al refactorizar. No simular lo que no controlas: envolver la dependencia externa y probar el envoltorio contra la real.</p>
+<h2>Pruebas de contrato guiadas por el consumidor</h2>
+<p>En sistemas con varios servicios, las E2E son lentas y frágiles. Alternativa: cada consumidor publica un contrato con lo que espera del proveedor (herramienta habitual: Pact y su broker). El proveedor verifica en su CI que cumple todos los contratos de sus consumidores. Así se detecta un cambio incompatible antes de desplegar, sin ambiente integrado. Útil también para probar contra una API externa sin depender de su disponibilidad.</p>
+<h2>Procedimiento</h2>
+<ol>
+<li>Listar los riesgos del cambio (regla de negocio, integración, datos, seguridad, rendimiento).</li>
+<li>Asignar a cada riesgo el nivel más bajo que lo detecte.</li>
+<li>Definir los dobles de prueba y qué se verifica (estado o comportamiento).</li>
+<li>Para integraciones con otros servicios, decidir entre contrato y E2E acotada.</li>
+<li>Escribir primero la prueba cuando el comportamiento esté claro (TDD).</li>
+<li>Medir: tiempo de la suite, pruebas inestables, defectos que se escapan, y ajustar la proporción.</li>
+</ol>
+<h2>Revisión de una suite</h2>
+<ul>
+<li>¿Hay más pruebas lentas que rápidas?</li>
+<li>¿Fallan por razones ajenas al código (datos, horarios, ambiente compartido)?</li>
+<li>¿Se rompen al refactorizar sin cambiar el comportamiento? Señal de exceso de mocks.</li>
+<li>¿Cada requisito crítico tiene una prueba que fallaría si se rompe?</li>
+</ul>
+<h2>Límites</h2>
+<p>La pirámide es una heurística, no una cuota. Si el riesgo principal está en la integración (por ejemplo un sistema de integración con poca lógica), el peso puede invertirse hacia pruebas de integración y contrato. La cobertura de líneas no mide la calidad de las pruebas.</p>
+<h2>Relacionados</h2>
+<p>Patrones de resiliencia (probar el fallo), diseño de APIs, KISS.</p>
+</main></body></html>

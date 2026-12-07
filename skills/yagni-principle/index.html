@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YAGNI: no lo vas a necesitar | José Luis Delgado</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f172a;--soft:#64748b;--accent:#0ea5e9;--bg:#f0f2f4}
+body{margin:0;font-family:Inter,-apple-system,sans-serif;line-height:1.65;color:var(--ink);background:var(--bg)}
+header{background:#080a0f;color:#fff;padding:1rem 1.5rem}header a{color:#fff;text-decoration:none;font-weight:600}
+main{max-width:860px;margin:2rem auto;padding:0 1.25rem 4rem}
+.actions{display:flex;gap:.75rem;flex-wrap:wrap;margin:0 0 1.5rem}
+.actions a{padding:.55rem 1rem;border:1px solid rgba(0,0,0,.15);border-radius:8px;background:#fff;color:var(--ink);text-decoration:none;font-weight:600}
+.actions a:hover{border-color:var(--accent)}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.2}h2{margin-top:2.2rem}
+code{font-family:'Roboto Mono',monospace;font-size:.88em;background:#e2e8f0;padding:.1em .35em;border-radius:4px}
+pre{background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:8px;overflow:auto}pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}th,td{border:1px solid rgba(0,0,0,.12);padding:.5rem .7rem;text-align:left;vertical-align:top}th{background:#e2e8f0}
+blockquote{border-left:3px solid var(--accent);margin-left:0;padding-left:1rem;color:var(--soft)}
+a{color:#0369a1}
+</style></head><body>
+<header><a href="/es/index.html#skills">&larr; Skills abiertas | José Luis Delgado</a></header>
+<main>
+<p class="actions"><a href="/skills/yagni-principle.zip" download>Descargar ZIP</a><a href="/skills/yagni-principle/SKILL.md" download>Descargar SKILL.md</a><a href="https://github.com/jldelgadoo/yagni-principle-skill" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+<h1>YAGNI: no lo vas a necesitar</h1>
+<p>Fuentes: wiki de Software Architecture Design (YAGNI, DRY, Open-Closed). Resumen y reescritura propia.</p>
+<h2>Idea central</h2>
+<p>Implementa algo cuando lo necesites de verdad, no cuando prevés que quizá lo necesites. El origen está en Extreme Programming (Ron Jeffries) y Martin Fowler lo difundió. YAGNI es el corolario de alcance de KISS.</p>
+<p>YAGNI difiere la implementación. No pide descuidar el diseño: pensar en límites e interfaces es distinto de construir funciones especulativas. Tampoco manda quitar abstracciones que sirven a requisitos actuales, solo las que sirven a hipotéticos.</p>
+<h2>Los cuatro costos de adelantarse</h2>
+<ol>
+<li>Construir: tiempo y esfuerzo en algo que nadie pidió, con su planificación, código y pruebas.</li>
+<li>Demora: lo que sí se necesitaba llega más tarde porque la capacidad se gastó en lo especulativo.</li>
+<li>Mantener: cada abstracción o parámetro sin uso encarece el trabajo de todos los que tocan el código.</li>
+<li>Reparar: si la predicción falló, se paga dos veces, al construir y al reescribir o borrar.</li>
+</ol>
+<p>La generalidad especulativa es un code smell que Fowler describe, y es común justamente porque parece prudente.</p>
+<h2>Pregunta clave</h2>
+<p>"¿Un requisito real y actual necesita esto ahora?" Si no, se pospone.</p>
+<h2>Cómo decidir</h2>
+<ol>
+<li>Listar lo que pide el requisito vigente, con evidencia (usuario, ticket, métrica).</li>
+<li>Marcar cada elemento del diseño como: necesario hoy, hipotético o preparación barata.</li>
+<li>Postergar lo hipotético. Dejar anotada la señal que lo activaría (por ejemplo, "cuando haya un segundo formato de exportación").</li>
+<li>Generalizar al ver el segundo o tercer caso concreto, no antes del primero.</li>
+<li>Verificar que lo postergado sea barato de agregar después: buena cobertura de pruebas y refactorización continua. Sin ellas, diferir acumula deuda técnica.</li>
+</ol>
+<h2>Tensión con DRY y OCP</h2>
+<ul>
+<li>DRY: no dupliques conocimiento existente. YAGNI: no abstraigas conocimiento futuro hipotético.</li>
+<li>OCP: diseña para extender sin modificar. YAGNI: no crees puntos de extensión hasta que exista la segunda extensión.</li>
+<li>Regla práctica: abstraer cuando hay dos o más usos reales, no por un uso anticipado.</li>
+</ul>
+<h2>Señales de violación</h2>
+<ul>
+<li>Parámetros de configuración que nadie cambia.</li>
+<li>Interfaces o fábricas con una sola implementación.</li>
+<li>Campos, tablas o endpoints "por si acaso".</li>
+<li>Soporte multi-idioma, multi-tenant o multi-formato sin un solo requisito que lo pida.</li>
+<li>Frases como "más adelante lo vamos a necesitar" sin fecha ni dueño.</li>
+</ul>
+<h2>Al revisar</h2>
+<p>Para cada hallazgo, indicar: qué se construye, qué requisito real lo respalda (o que no hay), costo estimado y qué señal justificaría añadirlo. Proponer la versión mínima.</p>
+<h2>Límites</h2>
+<ul>
+<li>No aplicar YAGNI a la seguridad, el cumplimiento normativo ni la integridad de datos que ya son requisito.</li>
+<li>Un cambio difícil de revertir después (por ejemplo un contrato público de API o un esquema de datos ya publicado) merece más previsión que uno barato.</li>
+<li>Sin pruebas ni refactorización, diferir no es seguro.</li>
+</ul>
+<h2>Relacionados</h2>
+<p>KISS, DRY, Open-Closed, deuda técnica.</p>
+</main></body></html>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aprender el criterio de diseño | José Luis Delgado</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f172a;--soft:#64748b;--accent:#0ea5e9;--bg:#f0f2f4}
+body{margin:0;font-family:Inter,-apple-system,sans-serif;line-height:1.65;color:var(--ink);background:var(--bg)}
+header{background:#080a0f;color:#fff;padding:1rem 1.5rem}header a{color:#fff;text-decoration:none;font-weight:600}
+main{max-width:860px;margin:2rem auto;padding:0 1.25rem 4rem}
+.actions{display:flex;gap:.75rem;flex-wrap:wrap;margin:0 0 1.5rem}
+.actions a{padding:.55rem 1rem;border:1px solid rgba(0,0,0,.15);border-radius:8px;background:#fff;color:var(--ink);text-decoration:none;font-weight:600}
+.actions a:hover{border-color:var(--accent)}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.2}h2{margin-top:2.2rem}
+code{font-family:'Roboto Mono',monospace;font-size:.88em;background:#e2e8f0;padding:.1em .35em;border-radius:4px}
+pre{background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:8px;overflow:auto}pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}th,td{border:1px solid rgba(0,0,0,.12);padding:.5rem .7rem;text-align:left;vertical-align:top}th{background:#e2e8f0}
+blockquote{border-left:3px solid var(--accent);margin-left:0;padding-left:1rem;color:var(--soft)}
+a{color:#0369a1}
+</style></head><body>
+<header><a href="/es/index.html#skills">&larr; Skills abiertas | José Luis Delgado</a></header>
+<main>
+<p class="actions"><a href="/skills/aprender-criterio-diseno.zip" download>Descargar ZIP</a><a href="/skills/aprender-criterio-diseno/SKILL.md" download>Descargar SKILL.md</a><a href="https://github.com/jldelgadoo/aprender-criterio-diseno-skill" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+<h1>Aprender el criterio de diseño</h1>
+<p>Basado en el skill <code>learn-taste</code> de Emil Kowalski (MIT, https://github.com/emilkowalski/skills). Reescritura y adaptación propias en español.</p>
+<h2>Qué hace</h2>
+<p>Cada corrección del usuario es criterio que el agente no tenía. Si no se escribe, la próxima sesión repite el error y hay que corregirlo otra vez. Este skill encuentra esas correcciones, convierte cada una en una regla con su razón y la escribe donde el próximo agente la lea. Hace una sola cosa: escribir reglas. Nunca cambia el código de los componentes y nunca agrega una regla que el usuario no expresó.</p>
+<h2>Reglas duras</h2>
+<ol>
+<li><strong>Solo el criterio del usuario.</strong> Cada regla se rastrea hasta algo que el usuario dijo, editó o confirmó. Nunca agregar una regla porque parezca buena práctica: ese es el criterio del agente, justo lo que el usuario corregía.</li>
+<li><strong>Nunca inventar el porqué.</strong> Si el usuario no dio razón, proponer una marcada como <em>inferida</em> y pedir confirmación antes de escribir. Un porqué equivocado es peor que ninguno, porque el próximo agente lo extiende a casos que no corresponden.</li>
+<li><strong>Proponer y detenerse.</strong> Presentar todos los candidatos y escribir solo lo aprobado. Una regla equivocada se repite en cada sesión futura, igual que el error.</li>
+<li><strong>Un chequeo vale más que una frase.</strong> Si una violación se puede encontrar buscando patrones en el código (un valor prohibido, un hex en bruto en vez de un token, una propiedad vedada), proponer una regla de lint, una restricción de tokens o una prueba. Un chequeo corre siempre; una frase en un archivo largo se salta cuando el contexto se llena.</li>
+<li><strong>Escribir para un agente que no estuvo ahí.</strong> Sin "como hablamos" ni "la tarjeta de antes". Nombrar la clase de componente, el valor, el token y el archivo.</li>
+</ol>
+<h2>Flujo</h2>
+<h3>Fase 1. Reunir las correcciones</h3>
+<p>Leer la conversación desde el primer turno (y las sesiones anteriores que el usuario nombre, si hay transcripciones legibles). Las correcciones explícitas son la minoría. Buscar cinco señales:</p>
+<table>
+<thead>
+<tr>
+<th>Señal</th>
+<th>Ejemplo</th>
+<th>Qué indica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Corrección explícita</td>
+<td>"No, sombra semitransparente, no borde"</td>
+<td>La regla, a menudo con su razón</td>
+</tr>
+<tr>
+<td>Edición silenciosa</td>
+<td>El usuario cambió <code>duration: 400</code> a <code>200</code> en un archivo</td>
+<td>Tu valor por defecto estaba mal y el suyo es la regla</td>
+</tr>
+<tr>
+<td>Empujón repetido</td>
+<td>"Más chico." → "Todavía muy grande." → "Ok"</td>
+<td>El valor por defecto estaba desviado. Registrar dónde terminó, no los pasos</td>
+</tr>
+<tr>
+<td>Reversión o rechazo</td>
+<td>"Deshaz eso", elegir la variante B sobre la A</td>
+<td>Qué no hacer. La razón suele faltar</td>
+</tr>
+<tr>
+<td>Decisión no obvia confirmada</td>
+<td>"Sí, deja el ícono fuera del botón"</td>
+<td>Algo que un agente nuevo podría no repetir. Registrarla solo si lo haría distinto</td>
+</tr>
+</tbody>
+</table>
+<p>De cada una guardar las palabras exactas del usuario (o el diff), qué se había hecho, qué quería y la razón si la dio. Omitir lo que no es criterio: errores funcionales, contenido propio de una pantalla ("el titular debe decir Precios") y correcciones sobre cómo se entendió la tarea.</p>
+<h3>Fase 2. Filtrar</h3>
+<p>Para cada corrección: ¿un agente nuevo que construya otro componente en este repo cometería el mismo error?
+- No (caso único: el color de esta campaña): omitir.
+- Sí, y ya hay una regla (revisar DESIGN.md, CLAUDE.md o AGENTS.md, skills del proyecto):
+  - dice lo mismo: la regla falló, reescribirla más estricta (con un número, un token o "nunca") en vez de duplicarla;
+  - se contradice: conflicto, mostrar ambas y que el usuario elija.
+- Sí, y no hay regla: ¿se puede detectar con una búsqueda en el código? Candidato a chequeo, y dejar igual una regla de una línea para guardar el porqué. ¿El usuario dijo que aplica a todo, no solo aquí? Preguntar dónde viven sus reglas globales; si no, es de proyecto.</p>
+<h3>Fase 3. Generalizar y encontrar el porqué</h3>
+<p>Elegir el nivel más estrecho que habría evitado el error en el próximo componente distinto:</p>
+<table>
+<thead>
+<tr>
+<th>Nivel</th>
+<th>Ejemplo</th>
+<th>Veredicto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instancia</td>
+<td>"La tarjeta de precios lleva sombra, no borde"</td>
+<td>Muy estrecho: solo protege esa tarjeta</td>
+</tr>
+<tr>
+<td>Clase</td>
+<td>"Las superficies elevadas (tarjetas, popovers, menús) se separan del fondo con <code>shadow-raised</code>, nunca con borde sólido"</td>
+<td>Escribir esta</td>
+</tr>
+<tr>
+<td>Universal</td>
+<td>"Nunca usar bordes"</td>
+<td>Muy amplio: rompe inputs, divisores y tablas</td>
+</tr>
+</tbody>
+</table>
+<p>Si la misma corrección apareció en dos o más componentes distintos, es evidencia del nivel de clase. Escribir la regla estricta, con valores y nombres de tokens del código, "siempre" o "nunca", sin "preferir" ni "intentar" (salvo que el usuario lo planteara como preferencia).</p>
+<p>Después el porqué: con las palabras del usuario si lo dio; si no, un candidato marcado <em>inferido</em> que va a las preguntas.</p>
+<p><strong>Autoprueba antes de proponer:</strong> leer solo la regla y su porqué y pensar en la tarea original. ¿Un agente que no sabe nada más produciría lo que el usuario quería? Si aún podría producir lo equivocado, la regla es vaga: agregar el valor, el token o la excepción.</p>
+<h3>Fase 4. Decidir dónde va</h3>
+<ul>
+<li>¿Es candidato a chequeo? Regla de lint, restricción de tokens o prueba, más una regla de una línea en DESIGN.md.</li>
+<li>Si no: si la sección de DESIGN.md para ese aspecto supera unas 40 líneas y solo aplica a algunas tareas (las reglas de movimiento no importan al construir un formulario de ajustes), mover la sección a un skill del proyecto y dejar un puntero de una línea.</li>
+<li>Por defecto: DESIGN.md en la raíz, bajo la sección que corresponda: Superficies, Color, Tipografía, Espaciado y layout, Movimiento, Interacción, Textos. Crear el archivo o la sección si faltan.</li>
+</ul>
+<p>Asegurar que se lea: si CLAUDE.md o AGENTS.md no apuntan a DESIGN.md, proponer agregar la línea "Antes de construir o cambiar la interfaz, lee DESIGN.md".</p>
+<p>Formato de una entrada:</p>
+<pre><code class="language-md">## Superficies
+- **Las superficies elevadas (tarjetas, popovers, menús) usan `shadow-raised`, nunca borde sólido.**
+  Por qué: un borde sólido hace que la superficie se vea plana y pesada; una sombra semitransparente la separa del fondo y se adapta a ambos temas.
+  &lt;!-- 2026-11-12: &quot;no, sombra semitransparente, no borde&quot; --&gt;
+</code></pre>
+<p>El comentario guarda la fecha y las palabras del usuario, para que ante un conflicto se vea cuál regla es más nueva.</p>
+<h3>Fase 5. Informar y detenerse</h3>
+<p>Presentar el informe y parar.</p>
+<h3>Fase 6. Escribir con aprobación</h3>
+<p>Escribir solo lo aprobado y mostrar el diff de DESIGN.md (y de cualquier skill o configuración). Para un chequeo, implementarlo y correrlo sobre el código: si marca código existente, informar la cantidad y preguntar si se deja como advertencia o se corrigen las violaciones. Nunca corregirlas sin preguntar, porque eso cambia código de componentes.</p>
+<h2>Formato del informe</h2>
+<ul>
+<li><strong>Reglas a agregar:</strong> tabla con #, "Dijiste", regla, porqué y dónde.</li>
+<li><strong>Necesito tu respuesta:</strong> cada porqué inferido, cada nivel de generalización ambiguo y cada duda entre global o de proyecto, una línea con tu recomendación.</li>
+<li><strong>Conflictos:</strong> la regla existente, la nueva corrección y cuál conservarías.</li>
+<li><strong>Conviértelo en chequeo:</strong> cada candidato con su implementación exacta y lo que marcaría hoy.</li>
+<li><strong>Omitidas:</strong> una línea por corrección omitida y por qué, para que el usuario pueda revertirlo.</li>
+</ul>
+<p>Cerrar con: "Di <code>escribir todo</code> o <code>escribir 1, 3</code>, y responde las preguntas". Si la sesión no tuvo correcciones de criterio, decirlo en una línea: es un buen resultado.</p>
+<h2>Variantes</h2>
+<p><code>/aprender-criterio</code> (sesión actual, se detiene en el informe); con sesiones nombradas (lee también esas transcripciones); <code>escribir todo</code> o <code>escribir 1, 3</code> (escribe lo aprobado); <code>podar</code> (propone fusionar duplicados, corregir contradicciones y endurecer reglas vagas, también con propuesta y detención).</p>
+<h2>Relacionados</h2>
+<p>Ingeniería de diseño de interfaces, revisar animaciones.</p>
+</main></body></html>

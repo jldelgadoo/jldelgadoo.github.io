@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Revisión de diseño de APIs | José Luis Delgado</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f172a;--soft:#64748b;--accent:#0ea5e9;--bg:#f0f2f4}
+body{margin:0;font-family:Inter,-apple-system,sans-serif;line-height:1.65;color:var(--ink);background:var(--bg)}
+header{background:#080a0f;color:#fff;padding:1rem 1.5rem}header a{color:#fff;text-decoration:none;font-weight:600}
+main{max-width:860px;margin:2rem auto;padding:0 1.25rem 4rem}
+.actions{display:flex;gap:.75rem;flex-wrap:wrap;margin:0 0 1.5rem}
+.actions a{padding:.55rem 1rem;border:1px solid rgba(0,0,0,.15);border-radius:8px;background:#fff;color:var(--ink);text-decoration:none;font-weight:600}
+.actions a:hover{border-color:var(--accent)}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.2}h2{margin-top:2.2rem}
+code{font-family:'Roboto Mono',monospace;font-size:.88em;background:#e2e8f0;padding:.1em .35em;border-radius:4px}
+pre{background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:8px;overflow:auto}pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}th,td{border:1px solid rgba(0,0,0,.12);padding:.5rem .7rem;text-align:left;vertical-align:top}th{background:#e2e8f0}
+blockquote{border-left:3px solid var(--accent);margin-left:0;padding-left:1rem;color:var(--soft)}
+a{color:#0369a1}
+</style></head><body>
+<header><a href="/es/index.html#skills">&larr; Skills abiertas | José Luis Delgado</a></header>
+<main>
+<p class="actions"><a href="/skills/api-design-review.zip" download>Descargar ZIP</a><a href="/skills/api-design-review/SKILL.md" download>Descargar SKILL.md</a><a href="https://github.com/jldelgadoo/api-design-review-skill" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+<h1>Revisión de diseño de APIs</h1>
+<p>Fuentes: wiki de Software Architecture Design (API Design Principles, Richardson Maturity Model, REST, Idempotency, contract testing). Resumen y reescritura propia.</p>
+<h2>Elegir el estilo</h2>
+<table>
+<thead>
+<tr>
+<th>Estilo</th>
+<th>Fuerte en</th>
+<th>Débil en</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>REST</td>
+<td>Recursos, caché HTTP, simplicidad, amplio soporte</td>
+<td>Sobre o sub-obtención de datos, muchos viajes</td>
+</tr>
+<tr>
+<td>GraphQL</td>
+<td>El cliente pide justo lo que necesita, una sola ida</td>
+<td>Caché, complejidad del servidor, problema N+1, control de costo de consultas</td>
+</tr>
+<tr>
+<td>gRPC</td>
+<td>Rendimiento, contratos estrictos (Protocol Buffers), streaming</td>
+<td>Soporte en navegadores, depuración manual</td>
+</tr>
+</tbody>
+</table>
+<p>Por defecto, REST. Pasar a GraphQL cuando hay muchos clientes con necesidades de datos distintas, y a gRPC para comunicación interna de alto rendimiento y contrato estricto. KISS: no elegir por moda.</p>
+<h2>Modelo de madurez de Richardson</h2>
+<ul>
+<li>Nivel 0: un solo endpoint y un solo verbo (RPC sobre HTTP).</li>
+<li>Nivel 1: recursos con URI propias (sustantivos, no acciones).</li>
+<li>Nivel 2: verbos HTTP con su semántica y códigos de estado significativos. Es el objetivo práctico de la mayoría.</li>
+<li>Nivel 3: HATEOAS, enlaces que guían al cliente. Útil si el cliente debe descubrir acciones.</li>
+</ul>
+<h2>Recursos y verbos</h2>
+<ul>
+<li>URI con sustantivos en plural y jerarquía clara: <code>/solicitudes/123/documentos</code>.</li>
+<li>GET lee, es seguro e idempotente y permite caché. POST crea o ejecuta una acción. PUT reemplaza. PATCH modifica parcialmente. DELETE elimina. PUT y DELETE son idempotentes.</li>
+<li>Nunca cambiar estado con GET.</li>
+</ul>
+<h2>Códigos de estado y errores</h2>
+<ul>
+<li>200 OK, 201 Created (con <code>Location</code>), 204 sin contenido, 400 petición inválida, 401 no autenticado, 403 sin permiso, 404 no existe, 409 conflicto, 422 validación semántica, 429 límite de uso, 5xx fallo del servidor.</li>
+<li>Errores por código de estado, no con 200 y un campo "error" en el cuerpo.</li>
+<li>Formato de error único y estable (código, mensaje legible, detalle, id de correlación). No exponer trazas ni datos internos ni sensibles.</li>
+</ul>
+<h2>Idempotencia</h2>
+<p>Para POST que crea o cobra, aceptar una cabecera <code>Idempotency-Key</code>, guardar la clave con la respuesta y devolver la misma respuesta ante una repetición. Documentar qué operaciones son seguras de reintentar.</p>
+<h2>Versionado y compatibilidad hacia atrás</h2>
+<ul>
+<li>Cambios compatibles (aditivos): agregar campos opcionales, endpoints nuevos, valores nuevos en respuestas. Los clientes deben ignorar campos desconocidos.</li>
+<li>Cambios que rompen: quitar o renombrar campos, cambiar tipos o significado, volver obligatorio un campo, cambiar códigos de estado, endurecer validaciones.</li>
+<li>Para un cambio que rompe: nueva versión (en la ruta <code>/v2/</code> o por cabecera), periodo de convivencia con fecha de retiro anunciada y migración acompañada.</li>
+<li>Preferir evolucionar de forma aditiva y dejar las versiones mayores como último recurso.</li>
+</ul>
+<h2>Contratos y verificación</h2>
+<ul>
+<li>Describir la API en una especificación (OpenAPI, esquema GraphQL o .proto) como fuente única.</li>
+<li>Pruebas de contrato guiadas por el consumidor para detectar rupturas antes de publicar.</li>
+<li>Pruebas de compatibilidad: comparar la especificación nueva con la vigente en CI.</li>
+</ul>
+<h2>Otros puntos a revisar</h2>
+<ul>
+<li>Paginación (cursor mejor que offset en datos que cambian), filtros y orden con nombres consistentes.</li>
+<li>Autenticación y autorización por recurso, mínimo privilegio, límites de uso.</li>
+<li>Nombres coherentes (un solo estilo de mayúsculas, fechas en ISO 8601, unidades explícitas).</li>
+<li>Operaciones largas: devolver 202 con un recurso de estado en vez de bloquear.</li>
+<li>Observabilidad: id de correlación y métricas por endpoint.</li>
+</ul>
+<h2>Formato del informe de revisión</h2>
+<ol>
+<li>Hallazgo y endpoint.</li>
+<li>Impacto en los consumidores (rompe o no rompe).</li>
+<li>Cambio propuesto y ruta de migración.</li>
+<li>Verificación (prueba de contrato, compatibilidad).</li>
+<li>Prioridad.</li>
+</ol>
+<h2>Límites</h2>
+<p>Elegir el nivel de madurez según la necesidad, no por completitud. HATEOAS completo rara vez compensa. Las reglas de versionado dependen de si los consumidores son internos y coordinables o externos.</p>
+<h2>Relacionados</h2>
+<p>Estrategia de pruebas, patrones de resiliencia (idempotencia), ADR para registrar la decisión de estilo.</p>
+</main></body></html>

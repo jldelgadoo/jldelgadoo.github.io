@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elegir el estilo de arquitectura | José Luis Delgado</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f172a;--soft:#64748b;--accent:#0ea5e9;--bg:#f0f2f4}
+body{margin:0;font-family:Inter,-apple-system,sans-serif;line-height:1.65;color:var(--ink);background:var(--bg)}
+header{background:#080a0f;color:#fff;padding:1rem 1.5rem}header a{color:#fff;text-decoration:none;font-weight:600}
+main{max-width:860px;margin:2rem auto;padding:0 1.25rem 4rem}
+.actions{display:flex;gap:.75rem;flex-wrap:wrap;margin:0 0 1.5rem}
+.actions a{padding:.55rem 1rem;border:1px solid rgba(0,0,0,.15);border-radius:8px;background:#fff;color:var(--ink);text-decoration:none;font-weight:600}
+.actions a:hover{border-color:var(--accent)}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.2}h2{margin-top:2.2rem}
+code{font-family:'Roboto Mono',monospace;font-size:.88em;background:#e2e8f0;padding:.1em .35em;border-radius:4px}
+pre{background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:8px;overflow:auto}pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}th,td{border:1px solid rgba(0,0,0,.12);padding:.5rem .7rem;text-align:left;vertical-align:top}th{background:#e2e8f0}
+blockquote{border-left:3px solid var(--accent);margin-left:0;padding-left:1rem;color:var(--soft)}
+a{color:#0369a1}
+</style></head><body>
+<header><a href="/es/index.html#skills">&larr; Skills abiertas | José Luis Delgado</a></header>
+<main>
+<p class="actions"><a href="/skills/architecture-style-chooser.zip" download>Descargar ZIP</a><a href="/skills/architecture-style-chooser/SKILL.md" download>Descargar SKILL.md</a><a href="https://github.com/jldelgadoo/architecture-style-chooser-skill" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+<h1>Elegir el estilo de arquitectura</h1>
+<p>Fuentes: wiki de Software Architecture Design (comparación de estilos, Modular Monolith, Microservices, Layered). Resumen y reescritura propia.</p>
+<h2>Eje fundamental</h2>
+<p>Monolito (todo se despliega como una unidad) frente a distribuido (componentes desplegados por separado que se hablan por red). El monolito modular es el punto intermedio: código organizado por dominio, desplegado como uno solo.</p>
+<h2>Perfiles</h2>
+<table>
+<thead>
+<tr>
+<th>Estilo</th>
+<th>Divide por</th>
+<th>Despliegue</th>
+<th>Complejidad operativa</th>
+<th>Conviene cuando</th>
+<th>Evitar cuando</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Capas (N-tier)</td>
+<td>Preocupación técnica</td>
+<td>Una unidad o por niveles</td>
+<td>Baja</td>
+<td>CRUD empresarial, equipos que parten, claridad de responsabilidades</td>
+<td>Dominios complejos que necesitan autonomía de equipos o escalas muy distintas</td>
+</tr>
+<tr>
+<td>Monolito modular</td>
+<td>Dominio, con límites forzados</td>
+<td>Una unidad</td>
+<td>Baja</td>
+<td>Producto nuevo, dominios aún inciertos, equipo sin madurez distribuida</td>
+<td>Escalado o despliegue independiente como requisito duro</td>
+</tr>
+<tr>
+<td>Microservicios</td>
+<td>Dominio de negocio</td>
+<td>Independiente por servicio</td>
+<td>Alta</td>
+<td>Muchos equipos, dominios claros, escalas distintas</td>
+<td>Equipo pequeño, poca madurez DevOps, límites poco claros</td>
+</tr>
+<tr>
+<td>Orientada a eventos</td>
+<td>Tipo de evento</td>
+<td>Componentes más broker</td>
+<td>Media a alta</td>
+<td>Notificaciones, flujos IoT, desacoplar productores y consumidores</td>
+<td>Petición/respuesta simple donde lo asíncrono solo añade complejidad</td>
+</tr>
+<tr>
+<td>SOA</td>
+<td>Capacidad de negocio</td>
+<td>Infraestructura compartida con bus</td>
+<td>Alta (gobierno)</td>
+<td>Integrar sistemas heredados en grandes empresas</td>
+<td>Proyectos nuevos y organizaciones pequeñas</td>
+</tr>
+</tbody>
+</table>
+<h2>Preguntas de decisión (en este orden)</h2>
+<ol>
+<li>¿Qué atributos de calidad mandan (disponibilidad, escalado, tiempo de cambio, costo, seguridad)? Medirlos, no suponerlos.</li>
+<li>¿Los límites de dominio son claros y estables? Si no, no distribuir todavía.</li>
+<li>¿Cuántos equipos hay y necesitan desplegar de forma independiente?</li>
+<li>¿Las cargas de cada dominio escalan de forma muy distinta?</li>
+<li>¿El equipo tiene madurez para operar un sistema distribuido (CI/CD, observabilidad, trazas, orquestación)?</li>
+<li>¿Qué pasa con la consistencia? Distribuido implica consistencia eventual y compensaciones, no transacciones simples.</li>
+<li>¿Cuál es el estilo más simple que cumple los requisitos de hoy? (KISS)</li>
+</ol>
+<h2>Monolito modular: reglas</h2>
+<ul>
+<li>Cada módulo posee su dominio y sus tablas, y expone una interfaz explícita.</li>
+<li>Los internos son privados; nadie lee tablas de otro módulo.</li>
+<li>Preferir comunicación entre módulos mediante interfaces o eventos.</li>
+<li>Forzar los límites con herramientas (modificadores de acceso, ArchUnit o NetArchTest en CI). Sin eso, se erosionan.</li>
+</ul>
+<h2>Microservicios: condiciones mínimas</h2>
+<p>Servicios por dominio con su propia base de datos, despliegue independiente, equipo dueño ("lo construyes, lo operas"), automatización de infraestructura, diseño para el fallo (ver patrones de resiliencia), observabilidad y puerta de enlace. Sin esto el resultado es un monolito distribuido, peor que ambos.</p>
+<h2>Estrategia recomendada por defecto</h2>
+<p>"Monolito primero": empezar con un monolito modular, aprender los límites reales del dominio y extraer un servicio solo con una necesidad operativa demostrada (escala independiente, autonomía de equipo, tecnología distinta). Extraer de forma incremental con el patrón del higo estrangulador: una fachada que enruta cada capacidad al módulo viejo o al nuevo, y se mueve de a una.</p>
+<h2>Verificar antes de extraer un servicio</h2>
+<ul>
+<li>Métrica que justifica el aislamiento (carga, tasa de cambio, requisito de aislamiento).</li>
+<li>Qué pasa con el sistema si el servicio nuevo falla (tiempos de espera, degradación).</li>
+<li>Quién lo opera y cómo se despliega y observa.</li>
+<li>Cómo se migran los datos y se mantiene la consistencia.</li>
+</ul>
+<h2>Salida esperada</h2>
+<p>Recomendación con: contexto y supuestos, opciones comparadas contra los atributos de calidad, decisión, riesgos aceptados, señales que obligarían a revisar y plan de evolución. Registrar la decisión como ADR.</p>
+<h2>Límites</h2>
+<p>La comparación es una guía, no una regla. El umbral de "suficientemente complejo" depende del equipo y del dominio. Las arquitecturas también se erosionan con el tiempo: revisar los límites periódicamente.</p>
+<h2>Relacionados</h2>
+<p>KISS, YAGNI, acoplamiento y cohesión, ADR, patrones de resiliencia.</p>
+</main></body></html>

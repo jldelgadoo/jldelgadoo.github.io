@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KISS: mantenerlo simple | José Luis Delgado</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f172a;--soft:#64748b;--accent:#0ea5e9;--bg:#f0f2f4}
+body{margin:0;font-family:Inter,-apple-system,sans-serif;line-height:1.65;color:var(--ink);background:var(--bg)}
+header{background:#080a0f;color:#fff;padding:1rem 1.5rem}header a{color:#fff;text-decoration:none;font-weight:600}
+main{max-width:860px;margin:2rem auto;padding:0 1.25rem 4rem}
+.actions{display:flex;gap:.75rem;flex-wrap:wrap;margin:0 0 1.5rem}
+.actions a{padding:.55rem 1rem;border:1px solid rgba(0,0,0,.15);border-radius:8px;background:#fff;color:var(--ink);text-decoration:none;font-weight:600}
+.actions a:hover{border-color:var(--accent)}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.2}h2{margin-top:2.2rem}
+code{font-family:'Roboto Mono',monospace;font-size:.88em;background:#e2e8f0;padding:.1em .35em;border-radius:4px}
+pre{background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:8px;overflow:auto}pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}th,td{border:1px solid rgba(0,0,0,.12);padding:.5rem .7rem;text-align:left;vertical-align:top}th{background:#e2e8f0}
+blockquote{border-left:3px solid var(--accent);margin-left:0;padding-left:1rem;color:var(--soft)}
+a{color:#0369a1}
+</style></head><body>
+<header><a href="/es/index.html#skills">&larr; Skills abiertas | José Luis Delgado</a></header>
+<main>
+<p class="actions"><a href="/skills/kiss-principle.zip" download>Descargar ZIP</a><a href="/skills/kiss-principle/SKILL.md" download>Descargar SKILL.md</a><a href="https://github.com/jldelgadoo/kiss-principle-skill" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+<h1>KISS: mantenerlo simple</h1>
+<p>Fuente: https://aleburrascano.github.io/software-architecture-design/wiki/concepts/KISS-Principle (resumen y reescritura propia, no copia).</p>
+<h2>Idea central</h2>
+<p>Resolver el problema real con la solución más simple que funcione. La simplicidad es una meta de diseño, y la complejidad innecesaria (accidental) se evita. KISS no pide menos caracteres ni menos diseño. Tampoco elimina la complejidad esencial, la que viene del dominio (Brooks).</p>
+<p>"Simple" significa no entrelazado, con bajo acoplamiento y un solo propósito (Hickey). No es lo mismo que "fácil" o familiar.</p>
+<h2>Antes de añadir algo, preguntar</h2>
+<ol>
+<li>¿Qué problema concreto resuelve, hoy y con un requisito real?</li>
+<li>¿Existe una versión más simple que lo resuelva? Orden de preferencia: función simple, clase, módulo, framework. Archivo de configuración antes que sistema de plugins.</li>
+<li>¿Hay al menos dos implementaciones reales que justifiquen la abstracción?</li>
+<li>¿Alguien entiende esto en 30 segundos?</li>
+<li>¿Qué se rompe si no lo agrego?</li>
+</ol>
+<p>Si no hay respuesta concreta a 1 y 5, no se agrega.</p>
+<h2>Violaciones frecuentes</h2>
+<ul>
+<li>Abstracción prematura: interfaz, fábrica o clase base con una sola implementación.</li>
+<li>Gold-plating: opciones y funciones que nadie pidió.</li>
+<li>Jerarquías de herencia profundas donde bastaría composición o una función.</li>
+<li>Framework para algo que la biblioteca estándar resuelve en pocas líneas.</li>
+<li>Patrones de diseño (Observer, Decorator, Chain of Responsibility) sin las fuerzas que los justifican.</li>
+<li>Microservicios o capas de más; un monolito modular suele bastar.</li>
+<li>Exceso de parámetros configurables que nadie cambiará.</li>
+<li>Código "ingenioso" ilegible en lugar de código claro.</li>
+</ul>
+<h2>Ejemplos</h2>
+<p>Sobreingeniería:</p>
+<pre><code class="language-python">class EmailValidatorFactory:
+    @staticmethod
+    def create(strategy=&quot;default&quot;):
+        if strategy == &quot;default&quot;:
+            return DefaultEmailValidator()
+        if strategy == &quot;strict&quot;:
+            return StrictEmailValidator()
+        raise ValueError(strategy)
+</code></pre>
+<p>KISS:</p>
+<pre><code class="language-python">def is_valid_email(email: str) -&gt; bool:
+    return &quot;@&quot; in email and &quot;.&quot; in email.split(&quot;@&quot;)[-1]
+</code></pre>
+<p>Si las reglas se vuelven complejas o intercambiables, se introduce la abstracción entonces, no antes.</p>
+<p>Ingenioso y opaco frente a claro:</p>
+<pre><code class="language-python">result = (lambda f: f(f))(lambda f: lambda n: 1 if n &lt;= 1 else n * f(f)(n - 1))(10)
+</code></pre>
+<pre><code class="language-python">def factorial(n: int) -&gt; int:
+    return 1 if n &lt;= 1 else n * factorial(n - 1)
+</code></pre>
+<p>Cinco niveles de handlers para una operación frente a:</p>
+<pre><code class="language-python">def handle_request(request):
+    validate(request)
+    process(request)
+</code></pre>
+<h2>Cómo aplicarlo</h2>
+<ol>
+<li>Definir con precisión el objetivo y lo imprescindible.</li>
+<li>Elegir la herramienta más simple y subir de nivel solo con justificación.</li>
+<li>Probar la necesidad de cada componente.</li>
+<li>Iterar y simplificar; resistir la tentación de agregar.</li>
+</ol>
+<h2>Al revisar código</h2>
+<p>Marcar cada abstracción, capa o parámetro sin uso real y proponer la alternativa plana. Decir qué se ganaría. No simplificar hasta quitar estructura necesaria.</p>
+<h2>Tensiones y límites</h2>
+<ul>
+<li>Simple hoy, invasivo mañana: un diseño mínimo puede carecer de puntos de extensión. Hay tensión con Open-Closed: OCP favorece extensiones, KISS advierte contra las prematuras. Crear la extensión cuando aparezca la segunda necesidad.</li>
+<li>Simplicidad exige conocimiento: reconocer la solución simple requiere conocer los modismos del lenguaje.</li>
+<li>El umbral es subjetivo y depende del equipo, el lenguaje y el dominio.</li>
+<li>Sobresimplificar es otro error: quitar abstracciones útiles solo para reducir líneas deja el código rígido.</li>
+</ul>
+<h2>Relacionados</h2>
+<p>YAGNI (no construir lo que no se necesita ahora), DRY (la duplicación suele sumar complejidad accidental, pero no abstraer por reflejo), Open-Closed.</p>
+</main></body></html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Revisión de diseño: SOLID, DRY, acoplamiento y cohesión | José Luis Delgado</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f172a;--soft:#64748b;--accent:#0ea5e9;--bg:#f0f2f4}
+body{margin:0;font-family:Inter,-apple-system,sans-serif;line-height:1.65;color:var(--ink);background:var(--bg)}
+header{background:#080a0f;color:#fff;padding:1rem 1.5rem}header a{color:#fff;text-decoration:none;font-weight:600}
+main{max-width:860px;margin:2rem auto;padding:0 1.25rem 4rem}
+.actions{display:flex;gap:.75rem;flex-wrap:wrap;margin:0 0 1.5rem}
+.actions a{padding:.55rem 1rem;border:1px solid rgba(0,0,0,.15);border-radius:8px;background:#fff;color:var(--ink);text-decoration:none;font-weight:600}
+.actions a:hover{border-color:var(--accent)}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.2}h2{margin-top:2.2rem}
+code{font-family:'Roboto Mono',monospace;font-size:.88em;background:#e2e8f0;padding:.1em .35em;border-radius:4px}
+pre{background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:8px;overflow:auto}pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}th,td{border:1px solid rgba(0,0,0,.12);padding:.5rem .7rem;text-align:left;vertical-align:top}th{background:#e2e8f0}
+blockquote{border-left:3px solid var(--accent);margin-left:0;padding-left:1rem;color:var(--soft)}
+a{color:#0369a1}
+</style></head><body>
+<header><a href="/es/index.html#skills">&larr; Skills abiertas | José Luis Delgado</a></header>
+<main>
+<p class="actions"><a href="/skills/solid-dry-review.zip" download>Descargar ZIP</a><a href="/skills/solid-dry-review/SKILL.md" download>Descargar SKILL.md</a><a href="https://github.com/jldelgadoo/solid-dry-review-skill" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+<h1>Revisión de diseño: SOLID, DRY, acoplamiento y cohesión</h1>
+<p>Fuentes: wiki de Software Architecture Design (SOLID, DRY, Coupling and Cohesion, Law of Demeter). Resumen y reescritura propia.</p>
+<h2>Cómo usar esta lista</h2>
+<p>Revisar por síntoma, no por sigla. Cada hallazgo debe decir: dónde está, qué principio rompe, qué problema concreto causa (cambio que se propaga, prueba imposible, bug duplicado) y el cambio mínimo que lo corrige. Priorizar lo que ya duele sobre lo teórico. No refactorizar por estética (ver KISS y YAGNI).</p>
+<h2>SOLID</h2>
+<p><strong>S, responsabilidad única.</strong> Una clase tiene una sola razón de cambio, definida por el actor que pide el cambio (finanzas, operaciones, TI). Síntoma: clase "dios", nombres con "And" o "Manager", cambios de áreas distintas que tocan el mismo archivo. Arreglo: separar por actor.</p>
+<p><strong>O, abierto/cerrado.</strong> Extender sin modificar código estable. Síntoma: cadena de <code>if/switch</code> por tipo que crece con cada caso nuevo. Arreglo: polimorfismo o estrategia, pero solo cuando ya existe el segundo caso real.</p>
+<p><strong>L, sustitución de Liskov.</strong> Un subtipo debe poder usarse donde se espera el tipo base sin cambiar el comportamiento correcto. Síntoma: subclase que lanza "no soportado", refuerza precondiciones o rompe invariantes (el clásico Cuadrado/Rectángulo). Arreglo: composición o rediseñar la jerarquía.</p>
+<p><strong>I, segregación de interfaces.</strong> Interfaces por rol, no gordas. Síntoma: implementaciones con métodos vacíos o que lanzan excepción. Arreglo: dividir la interfaz según quién la consume.</p>
+<p><strong>D, inversión de dependencias.</strong> Los módulos de alto nivel dependen de abstracciones que ellos mismos definen, no de detalles. Síntoma: lógica de negocio que importa el cliente HTTP, el ORM o el SDK. Arreglo: puerto definido por el dominio y adaptador en el borde. Distinguir de inyección de dependencias (mecanismo) e inversión de control (marco).</p>
+<h2>DRY</h2>
+<p>Cada pieza de <strong>conocimiento</strong> debe tener una representación única y autoritativa. No se trata de texto copiado, sino de significado repetido: regla de negocio, validación, configuración, documentación, esquema.
+- Duplicación real: la misma regla en tres capas. Unificar con función, constante o módulo dueño.
+- Falsa duplicación: código parecido que representa conceptos distintos. Unirlo crea acoplamiento dañino.
+- Aceptable: pruebas frente a producción, y entre contextos delimitados de microservicios.
+- Regla práctica: esperar al segundo o tercer caso real antes de abstraer.</p>
+<h2>Acoplamiento (de peor a mejor)</h2>
+<p>Contenido (usa internos de otro), común (datos globales), externo (formato impuesto), de control (flags que dirigen el comportamiento), de sello (pasa una estructura y usa una parte), de datos (solo parámetros simples). Bajar un nivel ya es una mejora. Acoplamientos semánticos y temporales no se ven en las firmas, hay que buscarlos.</p>
+<h2>Cohesión (de peor a mejor)</h2>
+<p>Coincidental (clase "Utilidades"), lógica, temporal, procedimental, comunicacional, secuencial, funcional (ideal). Alta cohesión suele traer bajo acoplamiento, y SRP es cohesión funcional a nivel de clase.</p>
+<h2>Ley de Demeter</h2>
+<p>Hablar solo con vecinos directos: un solo punto. <code>orden.getCliente().getDireccion().getCiudad()</code> acopla al llamador con toda la cadena. Arreglo: que <code>orden</code> ofrezca <code>ciudadDelCliente()</code>. Costo: más métodos delegadores y posible indirección que oculta la intención, así que no aplicarla a rajatabla.</p>
+<h2>Formato del informe de revisión</h2>
+<ol>
+<li>Hallazgo (archivo o clase, principio o criterio).</li>
+<li>Evidencia (qué ocurre hoy y qué dolor causa).</li>
+<li>Cambio mínimo propuesto.</li>
+<li>Riesgo y prueba que lo protege.</li>
+<li>Prioridad: ahora, pronto, observar.</li>
+</ol>
+<h2>Límites</h2>
+<p>Los principios son guías con costo: aplicados en exceso generan capas y clases de más. Preferir el cambio proporcionado al problema.</p>
+<h2>Relacionados</h2>
+<p>KISS, YAGNI, composición sobre herencia, separación de responsabilidades.</p>
+</main></body></html>

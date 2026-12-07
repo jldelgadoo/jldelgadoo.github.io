@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ingeniería de diseño de interfaces | José Luis Delgado</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f172a;--soft:#64748b;--accent:#0ea5e9;--bg:#f0f2f4}
+body{margin:0;font-family:Inter,-apple-system,sans-serif;line-height:1.65;color:var(--ink);background:var(--bg)}
+header{background:#080a0f;color:#fff;padding:1rem 1.5rem}header a{color:#fff;text-decoration:none;font-weight:600}
+main{max-width:860px;margin:2rem auto;padding:0 1.25rem 4rem}
+.actions{display:flex;gap:.75rem;flex-wrap:wrap;margin:0 0 1.5rem}
+.actions a{padding:.55rem 1rem;border:1px solid rgba(0,0,0,.15);border-radius:8px;background:#fff;color:var(--ink);text-decoration:none;font-weight:600}
+.actions a:hover{border-color:var(--accent)}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.2}h2{margin-top:2.2rem}
+code{font-family:'Roboto Mono',monospace;font-size:.88em;background:#e2e8f0;padding:.1em .35em;border-radius:4px}
+pre{background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:8px;overflow:auto}pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}th,td{border:1px solid rgba(0,0,0,.12);padding:.5rem .7rem;text-align:left;vertical-align:top}th{background:#e2e8f0}
+blockquote{border-left:3px solid var(--accent);margin-left:0;padding-left:1rem;color:var(--soft)}
+a{color:#0369a1}
+</style></head><body>
+<header><a href="/es/index.html#skills">&larr; Skills abiertas | José Luis Delgado</a></header>
+<main>
+<p class="actions"><a href="/skills/ingenieria-diseno-ui.zip" download>Descargar ZIP</a><a href="/skills/ingenieria-diseno-ui/SKILL.md" download>Descargar SKILL.md</a><a href="https://github.com/jldelgadoo/ingenieria-diseno-ui-skill" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+<h1>Ingeniería de diseño de interfaces</h1>
+<p>Basado en el skill <code>emil-design-eng</code> de Emil Kowalski (MIT, https://github.com/emilkowalski/skills). Reescritura y adaptación propias en español.</p>
+<h2>Idea central</h2>
+<p>En un mundo donde casi todo el software es "suficientemente bueno", el criterio es lo que diferencia. Ese criterio se entrena: estudiar por qué las mejores interfaces se sienten bien, inspeccionar sus interacciones y practicar. Los detalles que nadie nota se suman: cuando algo funciona como el usuario supone, sigue adelante sin pensarlo, y ese es el objetivo.</p>
+<h2>Formato de revisión (obligatorio)</h2>
+<p>Al revisar código de interfaz, entregar una sola tabla Markdown con columnas <strong>Antes | Después | Por qué</strong>, una fila por problema. No usar listas "Antes:/Después:".</p>
+<table>
+<thead>
+<tr>
+<th>Antes</th>
+<th>Después</th>
+<th>Por qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>transition: all 300ms</code></td>
+<td><code>transition: transform 200ms var(--ease-out)</code></td>
+<td>Indicar propiedades exactas; <code>all</code> anima lo que no debe</td>
+</tr>
+<tr>
+<td><code>transform: scale(0)</code></td>
+<td><code>transform: scale(0.95); opacity: 0</code></td>
+<td>Nada aparece de la nada</td>
+</tr>
+<tr>
+<td><code>ease-in</code> en un desplegable</td>
+<td><code>ease-out</code> con curva propia</td>
+<td><code>ease-in</code> arranca lento y se siente pesado</td>
+</tr>
+<tr>
+<td>Botón sin <code>:active</code></td>
+<td><code>transform: scale(0.97)</code> en <code>:active</code></td>
+<td>El botón debe sentir que escucha</td>
+</tr>
+<tr>
+<td><code>transform-origin: center</code> en un popover</td>
+<td><code>transform-origin</code> en el disparador</td>
+<td>Los popovers crecen desde su origen (los modales siguen centrados)</td>
+</tr>
+</tbody>
+</table>
+<h2>Marco de decisión para animar</h2>
+<ol>
+<li><strong>¿Debe animarse?</strong> Según frecuencia:</li>
+<li>100 o más veces al día (atajos de teclado, paleta de comandos): nunca.</li>
+<li>Decenas al día (hover, navegar listas): quitar o reducir mucho.</li>
+<li>Ocasional (modales, cajones, avisos): animación estándar.</li>
+<li>Rara o primera vez (onboarding, celebraciones): puede tener encanto.
+   Nunca animar acciones iniciadas por teclado.</li>
+<li><strong>¿Para qué?</strong> Propósitos válidos: consistencia espacial, indicar un cambio de estado, explicar, dar retroalimentación, evitar un cambio brusco. "Se ve bien" en algo que se ve seguido no alcanza.</li>
+<li><strong>¿Qué curva?</strong> Entra o sale: <code>ease-out</code>. Se mueve en pantalla: <code>ease-in-out</code>. Hover o color: <code>ease</code>. Movimiento constante (barra de progreso): <code>linear</code>. Por defecto: <code>ease-out</code>. Usar curvas propias, porque las del navegador son débiles:
+   <code>css
+   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);</code>
+   Nunca <code>ease-in</code> en interfaz.</li>
+<li><strong>¿Cuánto dura?</strong> Botón 100-160 ms; tooltips 125-200 ms; desplegables 150-250 ms; modales y cajones 200-500 ms. La interfaz se queda bajo 300 ms (excepto modales, cajones, hojas y avisos). Más rápido se percibe como más veloz, incluso con la misma carga real.</li>
+</ol>
+<h2>Resortes (springs)</h2>
+<p>Se sienten más naturales que las duraciones fijas y conservan la velocidad al interrumpirse (las animaciones CSS reinician desde cero). Úsalos en arrastres con inercia, elementos "vivos" y gestos interrumpibles. Configuración recomendada: <code>{ type: "spring", duration: 0.5, bounce: 0.2 }</code>. Rebote sutil, entre 0,1 y 0,3. Vincular un valor decorativo a la posición del mouse con un resorte da inercia; no hacerlo en datos funcionales.</p>
+<h2>Principios de componentes</h2>
+<ul>
+<li><strong>Botones receptivos:</strong> <code>scale(0.97)</code> en <code>:active</code> (entre 0,95 y 0,98), con transición de 160 ms.</li>
+<li><strong>Nunca desde <code>scale(0)</code>:</strong> partir de 0,9 o más con opacidad.</li>
+<li><strong>Popovers con origen:</strong> crecen desde su disparador. Modales, centrados.</li>
+<li><strong>Tooltips:</strong> con retraso inicial, pero una vez abierto uno, los vecinos abren al instante y sin animación.</li>
+<li><strong>Transiciones sobre keyframes</strong> para lo que se dispara rápido (avisos, interruptores): se retargetean en vez de reiniciar.</li>
+<li><strong>Desenfoque para disimular cruces:</strong> si un cruce de estados se ve como dos objetos superpuestos, agregar <code>filter: blur(2px)</code> durante la transición. Menos de 20 px.</li>
+<li><strong><code>@starting-style</code></strong> para animar la entrada sin JavaScript, con respaldo <code>data-mounted</code> si el navegador no lo soporta.</li>
+<li><strong>Entradas escalonadas:</strong> 30-80 ms entre elementos, nunca bloquear la interacción mientras ocurren.</li>
+<li><strong>Tiempos asimétricos:</strong> lento donde el usuario decide (mantener para borrar, 2 s lineal), rápido donde el sistema responde (200 ms al soltar).</li>
+</ul>
+<h2>Transformaciones y recortes</h2>
+<ul>
+<li><code>translateY(100%)</code> mueve un elemento por su propia altura, sin importar su tamaño real. Preferir porcentajes a píxeles fijos.</li>
+<li><code>scale()</code> escala también a los hijos.</li>
+<li><code>clip-path: inset(...)</code> sirve para revelar contenido, pestañas con transición de color perfecta (duplicar la lista y recortar), comparadores de imágenes y botones de mantener para borrar.</li>
+</ul>
+<h2>Gestos</h2>
+<ul>
+<li>Descartar por velocidad, no solo por distancia (umbral cercano a 0,11 px/ms).</li>
+<li>Amortiguar en los bordes en vez de un tope duro.</li>
+<li>Capturar el puntero durante el arrastre y ignorar toques adicionales.</li>
+</ul>
+<h2>Rendimiento</h2>
+<ul>
+<li>Animar solo <code>transform</code> y <code>opacity</code>.</li>
+<li>Una variable CSS cambiada en el padre recalcula el estilo de todos los hijos: escribir <code>transform</code> directo en el elemento.</li>
+<li>Las animaciones CSS de <code>transform</code> y <code>opacity</code> corren fuera del hilo principal y siguen fluidas mientras la página carga. Las de JavaScript pueden perder cuadros.</li>
+<li>La API de animaciones web (<code>element.animate</code>) da control por JavaScript con rendimiento CSS.</li>
+</ul>
+<h2>Accesibilidad</h2>
+<ul>
+<li><code>prefers-reduced-motion</code>: menos movimiento, no cero. Conservar opacidad y color, quitar desplazamientos.</li>
+<li>Gatear los hover con <code>@media (hover: hover) and (pointer: fine)</code>.</li>
+</ul>
+<h2>Depuración</h2>
+<p>Reproducir en cámara lenta (2 a 5 veces), revisar cuadro a cuadro en las herramientas del navegador, probar gestos en dispositivos reales y volver a mirar al día siguiente. Cuando no se sabe si una animación sirve, borrarla suele ser la mejor jugada.</p>
+<h2>Lista de revisión</h2>
+<p><code>transition: all</code>, <code>scale(0)</code>, <code>ease-in</code>, origen incorrecto, animación en acciones de teclado, duración mayor a 300 ms, hover sin media query, keyframes en elementos de disparo rápido, entrada y salida con la misma velocidad, entradas simultáneas sin escalonar.</p>
+<h2>Relacionados</h2>
+<p>Revisar animaciones, rendimiento de animaciones, quitar animaciones, romper la UI.</p>
+</main></body></html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patrones de resiliencia | José Luis Delgado</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f172a;--soft:#64748b;--accent:#0ea5e9;--bg:#f0f2f4}
+body{margin:0;font-family:Inter,-apple-system,sans-serif;line-height:1.65;color:var(--ink);background:var(--bg)}
+header{background:#080a0f;color:#fff;padding:1rem 1.5rem}header a{color:#fff;text-decoration:none;font-weight:600}
+main{max-width:860px;margin:2rem auto;padding:0 1.25rem 4rem}
+.actions{display:flex;gap:.75rem;flex-wrap:wrap;margin:0 0 1.5rem}
+.actions a{padding:.55rem 1rem;border:1px solid rgba(0,0,0,.15);border-radius:8px;background:#fff;color:var(--ink);text-decoration:none;font-weight:600}
+.actions a:hover{border-color:var(--accent)}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.2}h2{margin-top:2.2rem}
+code{font-family:'Roboto Mono',monospace;font-size:.88em;background:#e2e8f0;padding:.1em .35em;border-radius:4px}
+pre{background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:8px;overflow:auto}pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}th,td{border:1px solid rgba(0,0,0,.12);padding:.5rem .7rem;text-align:left;vertical-align:top}th{background:#e2e8f0}
+blockquote{border-left:3px solid var(--accent);margin-left:0;padding-left:1rem;color:var(--soft)}
+a{color:#0369a1}
+</style></head><body>
+<header><a href="/es/index.html#skills">&larr; Skills abiertas | José Luis Delgado</a></header>
+<main>
+<p class="actions"><a href="/skills/resilience-patterns.zip" download>Descargar ZIP</a><a href="/skills/resilience-patterns/SKILL.md" download>Descargar SKILL.md</a><a href="https://github.com/jldelgadoo/resilience-patterns-skill" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+<h1>Patrones de resiliencia</h1>
+<p>Fuentes: wiki de Software Architecture Design (Circuit Breaker, Bulkhead, Resiliency Patterns, Idempotency, Outbox, Saga). Resumen y reescritura propia.</p>
+<h2>Principio</h2>
+<p>En un sistema distribuido todo lo que puede fallar fallará: la red se corta, las respuestas se demoran, los servicios caen. Diseñar para el fallo significa decidir de antemano qué hace el sistema cuando una dependencia falla, y probarlo. Una llamada que se cuelga es peor que una que falla rápido, porque agota hilos y arrastra a quien la llama.</p>
+<h2>De qué modo falla, qué patrón</h2>
+<table>
+<thead>
+<tr>
+<th>Modo de fallo</th>
+<th>Patrón</th>
+<th>Idea</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Llamada que se cuelga</td>
+<td>Timeout</td>
+<td>Tope de espera por llamada, medido con la latencia real (por ejemplo, p99 más margen).</td>
+</tr>
+<tr>
+<td>Fallo transitorio</td>
+<td>Retry</td>
+<td>Reintentar pocas veces con retroceso exponencial y jitter, solo si la operación es segura de repetir.</td>
+</tr>
+<tr>
+<td>Dependencia caída o degradada</td>
+<td>Circuit breaker</td>
+<td>Tras un umbral de fallos pasa a Abierto y falla de inmediato, luego prueba en Semiabierto y vuelve a Cerrado.</td>
+</tr>
+<tr>
+<td>Una dependencia consume todos los recursos</td>
+<td>Bulkhead</td>
+<td>Pools aislados por dependencia o cliente, para que la falla se quede en su compartimento.</td>
+</tr>
+<tr>
+<td>No hay respuesta útil</td>
+<td>Fallback</td>
+<td>Valor por defecto, caché o función reducida en lugar de error total.</td>
+</tr>
+<tr>
+<td>Cola de espera lenta</td>
+<td>Hedging</td>
+<td>Lanzar una segunda petición si la primera tarda demasiado (solo para lecturas idempotentes).</td>
+</tr>
+<tr>
+<td>Reintentos duplican efectos</td>
+<td>Idempotencia</td>
+<td>La misma petición repetida produce el mismo resultado.</td>
+</tr>
+<tr>
+<td>Evento y dato deben salir juntos</td>
+<td>Outbox</td>
+<td>Guardar el evento en la misma transacción que el dato y publicarlo después.</td>
+</tr>
+<tr>
+<td>Flujo de varios servicios</td>
+<td>Saga</td>
+<td>Secuencia de transacciones locales con compensación si un paso falla.</td>
+</tr>
+</tbody>
+</table>
+<h2>Circuit breaker</h2>
+<p>Estados: Cerrado (las llamadas pasan y se cuentan los fallos), Abierto (se rechaza de inmediato durante un periodo), Semiabierto (se dejan pasar pocas llamadas de prueba). Definir el umbral, la ventana de medición, el tiempo en Abierto y qué devuelve mientras tanto (error claro o fallback). Registrar y alertar los cambios de estado. Bibliotecas habituales: Resilience4j (Java) y Polly (.NET).</p>
+<h2>Bulkhead</h2>
+<p>Como los compartimentos de un barco: limitar las llamadas concurrentes por dependencia (pool de hilos o semáforo), de modo que una dependencia lenta no consuma todos los hilos del servicio. Se combina con el circuit breaker.</p>
+<h2>Reintentos</h2>
+<p>Solo ante errores transitorios y en operaciones idempotentes. Tope de intentos, retroceso exponencial con jitter y presupuesto total de tiempo. Cuidar la tormenta de reintentos: si cada capa reintenta, la carga se multiplica.</p>
+<h2>Idempotencia</h2>
+<p>Una operación idempotente puede repetirse sin cambiar el resultado más allá de la primera vez. Para escrituras, usar una clave de idempotencia enviada por el cliente y guardada por el servidor con el resultado. Los consumidores de mensajes deben tolerar duplicados (entrega al menos una vez), por ejemplo deduplicando por id de mensaje (patrón Inbox).</p>
+<h2>Outbox</h2>
+<p>Problema: guardar en la base de datos y publicar el evento son dos operaciones, y una puede fallar. Solución: escribir el dato y el evento en una tabla outbox dentro de la misma transacción, y que un proceso aparte publique los eventos pendientes. Entrega al menos una vez, así que el consumidor debe ser idempotente.</p>
+<h2>Saga</h2>
+<p>Reemplaza a las transacciones distribuidas (2PC), que bloquean y escalan mal. Cada paso es una transacción local y cada uno tiene una acción compensatoria que lo deshace. Dos formas: coreografía (los servicios reaccionan a eventos) y orquestación (un coordinador dirige los pasos). Las compensaciones son semánticas, no un rollback técnico, y deben ser idempotentes.</p>
+<h2>Procedimiento de diseño</h2>
+<ol>
+<li>Listar cada llamada que cruza un límite (red, proceso, equipo).</li>
+<li>Para cada una, escribir qué ocurre si falla, se demora o responde mal, y qué ve el usuario.</li>
+<li>Fijar timeout, política de reintento y, si aplica, breaker, bulkhead y fallback, con valores sustentados en mediciones.</li>
+<li>Marcar las operaciones que deben ser idempotentes y definir la clave.</li>
+<li>Para flujos entre servicios, elegir outbox o saga y definir compensaciones.</li>
+<li>Definir qué se mide y se alerta: tasa de error, latencia, estado del breaker, saturación del pool, reintentos.</li>
+<li>Probar el fallo: inyectar fallas (corte, lentitud, errores 5xx) y comprobar que el sistema degrada como se diseñó.</li>
+</ol>
+<h2>Verificación mínima</h2>
+<ul>
+<li>Con la dependencia caída, el servicio responde dentro del tiempo acordado.</li>
+<li>Con la dependencia lenta, no se agotan hilos ni conexiones.</li>
+<li>Un reintento no duplica cobros, correos ni registros.</li>
+<li>Tras recuperarse la dependencia, el breaker vuelve a Cerrado.</li>
+<li>Los eventos pendientes se publican tras una caída del proceso.</li>
+</ul>
+<h2>Límites</h2>
+<p>Cada patrón añade complejidad y estados que hay que operar. Aplicar solo donde exista un modo de fallo real (KISS). Un fallback silencioso puede ocultar errores: mostrarlo en métricas. Nada de esto reemplaza un plan de continuidad ni la recuperación ante desastres.</p>
+<h2>Relacionados</h2>
+<p>Elección de estilo de arquitectura, estrategia de pruebas, ADR.</p>
+</main></body></html>

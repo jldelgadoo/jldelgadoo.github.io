@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sensación nativa en el móvil | José Luis Delgado</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f172a;--soft:#64748b;--accent:#0ea5e9;--bg:#f0f2f4}
+body{margin:0;font-family:Inter,-apple-system,sans-serif;line-height:1.65;color:var(--ink);background:var(--bg)}
+header{background:#080a0f;color:#fff;padding:1rem 1.5rem}header a{color:#fff;text-decoration:none;font-weight:600}
+main{max-width:860px;margin:2rem auto;padding:0 1.25rem 4rem}
+.actions{display:flex;gap:.75rem;flex-wrap:wrap;margin:0 0 1.5rem}
+.actions a{padding:.55rem 1rem;border:1px solid rgba(0,0,0,.15);border-radius:8px;background:#fff;color:var(--ink);text-decoration:none;font-weight:600}
+.actions a:hover{border-color:var(--accent)}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.2}h2{margin-top:2.2rem}
+code{font-family:'Roboto Mono',monospace;font-size:.88em;background:#e2e8f0;padding:.1em .35em;border-radius:4px}
+pre{background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:8px;overflow:auto}pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}th,td{border:1px solid rgba(0,0,0,.12);padding:.5rem .7rem;text-align:left;vertical-align:top}th{background:#e2e8f0}
+blockquote{border-left:3px solid var(--accent);margin-left:0;padding-left:1rem;color:var(--soft)}
+a{color:#0369a1}
+</style></head><body>
+<header><a href="/es/index.html#skills">&larr; Skills abiertas | José Luis Delgado</a></header>
+<main>
+<p class="actions"><a href="/skills/web-sensacion-nativa.zip" download>Descargar ZIP</a><a href="/skills/web-sensacion-nativa/SKILL.md" download>Descargar SKILL.md</a><a href="https://github.com/jldelgadoo/web-sensacion-nativa-skill" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+<h1>Sensación nativa en el móvil</h1>
+<p>Basado en el skill <code>mobile-native</code> de Emil Kowalski (MIT, https://github.com/emilkowalski/skills). Reescritura y adaptación propias en español.</p>
+<h2>Qué hace</h2>
+<p>Una sola cosa: tomar una aplicación web que se siente como un sitio en un teléfono y quitar, una por una, las señales que la delatan. Las reglas son de la capa de plataforma (viewport, toque, scroll, zonas seguras, barra del navegador), donde unas pocas líneas deciden si la app parece instalada o incrustada. No diseña ni revisa movimiento ni cubre React Native.</p>
+<h2>Postura</h2>
+<p>La mayoría de los reportes de "se siente trabada en el móvil" no son problemas de animación: son un retraso al tocar, un destello gris o un hover que no se suelta. El modo responsive del navegador de escritorio no es un teléfono. La fuente de verdad es el teléfono del usuario. Si no se puede probar en hardware, decir qué arreglos se verifican desde el código y cuáles necesitan un dispositivo.</p>
+<p>Dos modos de fallar, el primero es peor:
+1. <strong>Arreglar lo que muestra el escritorio.</strong> Los errores de este skill no se reproducen en la emulación de Chrome.
+2. <strong>Recurrir a JavaScript cuando lo resuelve CSS o una etiqueta meta.</strong> Casi todo aquí es una declaración. Un hook <code>useIsTouchDevice()</code> para esconder el hover es la herramienta equivocada; la media query es la correcta.</p>
+<h2>Reglas duras</h2>
+<ol>
+<li><strong>Cada arreglo va con su razón.</strong> Aplicarlo donde la razón aplica, no por costumbre: <code>user-select: none</code> en un texto de cuerpo es un defecto, en un botón es correcto.</li>
+<li><strong>Media queries en vez de detectar el dispositivo.</strong> <code>(hover: hover)</code>, <code>(pointer: fine)</code>, <code>env()</code>, <code>dvh</code>: la plataforma dice qué puede hacer. Nunca ramificar por user agent ni por ancho de pantalla para adivinar el toque.</li>
+<li><strong>Toque y mouse no son excluyentes.</strong> iPad con trackpad, laptops táctiles, teléfonos con mouse. Gatear por capacidad, no por dispositivo.</li>
+<li><strong>Nunca deshabilitar el zoom.</strong> <code>user-scalable=no</code> y <code>maximum-scale=1</code> son fallas de accesibilidad. Corregir el tamaño de fuente del input, que es lo que causaba el zoom.</li>
+<li><strong>Probar en hardware antes de dar por terminado.</strong> Conectar el teléfono, abrir el servidor de desarrollo por IP y usar el inspector web de Safari o la depuración remota de Chrome. La emulación no reproduce hover pegado, retraso al tocar, rebote del scroll, zonas seguras ni teclado.</li>
+</ol>
+<h2>Tabla de síntomas</h2>
+<table>
+<thead>
+<tr>
+<th>Problema</th>
+<th>Solución</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hover pegado tras un toque</td>
+<td>Envolver en <code>@media (hover: hover) and (pointer: fine)</code></td>
+</tr>
+<tr>
+<td>Destello gris o azul al tocar</td>
+<td><code>-webkit-tap-highlight-color: transparent</code></td>
+</tr>
+<tr>
+<td>Altura del layout incorrecta</td>
+<td><code>100dvh</code> (app) o <code>100svh</code> (hero)</td>
+</tr>
+<tr>
+<td>La página hace zoom al enfocar un input</td>
+<td>Tamaño de fuente del input de 16 px como mínimo</td>
+</tr>
+<tr>
+<td>El toque se siente lento</td>
+<td>Retroalimentación al presionar y <code>touch-action: manipulation</code></td>
+</tr>
+<tr>
+<td>El pull-to-refresh secuestra el scroll</td>
+<td><code>overscroll-behavior: none</code> en <code>html, body</code></td>
+</tr>
+<tr>
+<td>El contenido queda bajo el notch</td>
+<td><code>viewport-fit=cover</code> y <code>env(safe-area-inset-*)</code></td>
+</tr>
+<tr>
+<td>Mantener presionado selecciona el texto del botón</td>
+<td><code>user-select: none</code></td>
+</tr>
+<tr>
+<td>El carrusel desplaza la página en vertical</td>
+<td><code>touch-action: pan-y</code> en la superficie del gesto</td>
+</tr>
+<tr>
+<td>El color de la barra de estado no calza</td>
+<td><code>theme-color</code> por esquema de color</td>
+</tr>
+<tr>
+<td>Bien en Chrome, mal en el teléfono</td>
+<td>Probar en hardware real</td>
+</tr>
+</tbody>
+</table>
+<h2>Los arreglos</h2>
+<ol>
+<li><strong>Hover pegado.</strong> El toque no tiene hover, así que el navegador lo simula: el primer toque aplica <code>:hover</code> y lo deja hasta que se toca otra cosa. Un botón que crece al hover queda crecido. Gatear todo estilo hover con <code>(hover: hover) and (pointer: fine)</code>; ambas condiciones importan, porque algunos Android táctiles declaran hover con puntero grueso. En Tailwind v4 el variante <code>hover:</code> ya compila a <code>@media (hover: hover)</code>. Los usuarios táctiles reciben su retroalimentación por <code>:active</code>.</li>
+<li><strong>Destello al tocar.</strong> iOS Safari y Chrome en Android pintan un resalte translúcido sobre cualquier elemento con manejador de clic. Es la señal más fuerte de "esto es un sitio web". Ponerlo transparente una vez, globalmente, y asegurar que todo elemento tocable tenga su propio estado <code>:active</code>, porque se quitó la única retroalimentación que daba el navegador.</li>
+<li><strong>Altura incorrecta.</strong> <code>100vh</code> en móvil es el viewport más grande, con la barra del navegador contraída. Al cargar, la barra está visible y un elemento de <code>100vh</code> se desborda por su altura. Usar <code>100dvh</code> para el armazón de la app, cajones y lo que deba seguir el área visible; <code>100svh</code> (mínimo estable) para héroes y primeras pantallas, que nunca se cortan. <code>dvh</code> cambia durante el scroll y puede causar saltos en contenido de marketing. <code>lvh</code> es el viejo <code>vh</code> y casi nunca se quiere.</li>
+<li><strong>Zoom al enfocar un input.</strong> iOS Safari hace zoom cuando el input enfocado tiene una fuente menor de 16 px, y no vuelve a alejar al salir. Fijar 16 px como mínimo en vez de desactivar el zoom.</li>
+<li><strong>Toque lento.</strong> Dar retroalimentación al presionar (en <code>pointerdown</code> o <code>:active</code>) y <code>touch-action: manipulation</code> para evitar esperas de doble toque.</li>
+<li><strong>Pull-to-refresh y rebote.</strong> <code>overscroll-behavior: none</code> en <code>html, body</code> cuando la app maneja su propio scroll.</li>
+<li><strong>Notch y zonas seguras.</strong> <code>viewport-fit=cover</code> en la etiqueta meta del viewport y relleno con <code>env(safe-area-inset-top|right|bottom|left)</code> en barras fijas.</li>
+<li><strong>Selección al mantener presionado.</strong> <code>user-select: none</code> en botones y controles, no en texto de lectura.</li>
+<li><strong>Carruseles.</strong> <code>touch-action: pan-y</code> (o <code>pan-x</code> según el eje) en la superficie del gesto para no pelear con el scroll de la página.</li>
+<li><strong>Barra de estado.</strong> <code>theme-color</code> con variantes por <code>prefers-color-scheme</code> para que calce con la interfaz.</li>
+</ol>
+<h2>Procedimiento</h2>
+<ol>
+<li>Identificar los síntomas con la tabla.</li>
+<li>Aplicar cada arreglo donde corresponda, con su razón.</li>
+<li>Marcar qué se verificó desde el código y qué necesita un teléfono.</li>
+<li>Probar en hardware, con el servidor por IP y el inspector remoto.</li>
+</ol>
+<h2>Formato de entrega</h2>
+<p>Tabla con síntoma, causa, arreglo (<code>archivo:línea</code>) y verificación (código o dispositivo).</p>
+<h2>Relacionados</h2>
+<p>Corregir layout shift, rendimiento de animaciones, ingeniería de diseño de interfaces.</p>
+</main></body></html>

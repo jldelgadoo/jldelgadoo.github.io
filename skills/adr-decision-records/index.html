@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADR: registrar decisiones de arquitectura | José Luis Delgado</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f172a;--soft:#64748b;--accent:#0ea5e9;--bg:#f0f2f4}
+body{margin:0;font-family:Inter,-apple-system,sans-serif;line-height:1.65;color:var(--ink);background:var(--bg)}
+header{background:#080a0f;color:#fff;padding:1rem 1.5rem}header a{color:#fff;text-decoration:none;font-weight:600}
+main{max-width:860px;margin:2rem auto;padding:0 1.25rem 4rem}
+.actions{display:flex;gap:.75rem;flex-wrap:wrap;margin:0 0 1.5rem}
+.actions a{padding:.55rem 1rem;border:1px solid rgba(0,0,0,.15);border-radius:8px;background:#fff;color:var(--ink);text-decoration:none;font-weight:600}
+.actions a:hover{border-color:var(--accent)}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.2}h2{margin-top:2.2rem}
+code{font-family:'Roboto Mono',monospace;font-size:.88em;background:#e2e8f0;padding:.1em .35em;border-radius:4px}
+pre{background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:8px;overflow:auto}pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}th,td{border:1px solid rgba(0,0,0,.12);padding:.5rem .7rem;text-align:left;vertical-align:top}th{background:#e2e8f0}
+blockquote{border-left:3px solid var(--accent);margin-left:0;padding-left:1rem;color:var(--soft)}
+a{color:#0369a1}
+</style></head><body>
+<header><a href="/es/index.html#skills">&larr; Skills abiertas | José Luis Delgado</a></header>
+<main>
+<p class="actions"><a href="/skills/adr-decision-records.zip" download>Descargar ZIP</a><a href="/skills/adr-decision-records/SKILL.md" download>Descargar SKILL.md</a><a href="https://github.com/jldelgadoo/adr-decision-records-skill" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+<h1>ADR: registrar decisiones de arquitectura</h1>
+<p>Fuente: wiki de Software Architecture Design (Architectural Decision Records, Technical Debt). Resumen y reescritura propia.</p>
+<h2>Qué es</h2>
+<p>Un documento corto que captura una decisión arquitectónicamente significativa: el contexto, las opciones consideradas, la elección y su razón. Evita que el porqué se evapore cuando cambia el equipo y que se reabran discusiones ya resueltas. El correo es mal medio: no se busca, no llega a todos y no dura.</p>
+<h2>Cuándo escribir uno</h2>
+<p>Escribir un ADR cuando la decisión:
+- cuesta mucho revertirse (base de datos, estilo de integración, proveedor, contrato público);
+- afecta atributos de calidad (seguridad, disponibilidad, costo, rendimiento);
+- tiene alternativas razonables que alguien preguntará después;
+- acepta deuda técnica a propósito (registrarla la hace visible y con plazo).</p>
+<p>No escribir uno para decisiones locales, reversibles y baratas.</p>
+<h2>Plantillas</h2>
+<table>
+<thead>
+<tr>
+<th>Formato</th>
+<th>Estructura</th>
+<th>Úsalo cuando</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nygard</td>
+<td>Título, Estado, Contexto, Decisión, Consecuencias</td>
+<td>Quieres lo mínimo y claro (valor por defecto).</td>
+</tr>
+<tr>
+<td>Y-statement</td>
+<td>"En el contexto de X, ante Y, decidimos Z, para lograr Q, aceptando R"</td>
+<td>Necesitas captura rápida o un comentario de PR.</td>
+</tr>
+<tr>
+<td>MADR</td>
+<td>Título, Estado, Contexto, Opciones, Resultado, pros y contras por opción</td>
+<td>Hay que comparar opciones de forma sistemática.</td>
+</tr>
+<tr>
+<td>RFC</td>
+<td>Motivación, Diseño detallado, Desventajas, Alternativas, Preguntas abiertas</td>
+<td>Propuesta grande entre equipos.</td>
+</tr>
+</tbody>
+</table>
+<p>Los formatos empresariales añaden opciones disponibles, atributos de calidad atendidos y justificación de diseño.</p>
+<h2>Plantilla por defecto (Nygard, en español)</h2>
+<pre><code class="language-markdown"># ADR-NNN: &lt;frase nominal corta&gt;
+
+- Estado: Propuesto | Aceptado | Obsoleto | Reemplazado por ADR-MMM
+- Fecha: AAAA-MM-DD
+- Decisores: &lt;nombres o roles&gt;
+
+## Contexto
+Fuerzas en juego, problema y restricciones. Hechos, no opiniones.
+
+## Alternativas consideradas
+1. &lt;opción A&gt;: ventajas, desventajas
+2. &lt;opción B&gt;: ventajas, desventajas
+
+## Decisión
+Qué se elige y por qué, en voz activa (&quot;Usaremos...&quot;).
+
+## Consecuencias
+Qué se vuelve más fácil, qué más difícil, qué riesgos y deuda se aceptan, y qué señal obligaría a revisar esta decisión.
+</code></pre>
+<h2>Ciclo de vida</h2>
+<p>Propuesto, Aceptado, Obsoleto, Reemplazado. Un ADR nuevo reemplaza al anterior y lo enlaza; no se sobrescribe, para conservar la historia del razonamiento.</p>
+<h2>Dónde guardarlos</h2>
+<p>En el repositorio junto al código (<code>docs/decisions/</code> o <code>doc/adr/</code>), numerados y en Markdown, o en un wiki del equipo. Herramientas útiles: adr-tools (CLI) y Log4brains (sitio navegable).</p>
+<h2>Al redactar o revisar, comprobar</h2>
+<ol>
+<li>El contexto describe el problema, no la solución.</li>
+<li>Hay al menos dos alternativas reales, con razón de descarte.</li>
+<li>La decisión es una frase afirmativa y sin ambigüedad.</li>
+<li>Las consecuencias incluyen lo negativo y lo que se acepta.</li>
+<li>Aparecen la justificación técnica y la de negocio.</li>
+<li>Tiene estado, fecha, dueño y enlace a ADR relacionados.</li>
+<li>Se comunicó a los interesados con un enlace al registro central.</li>
+</ol>
+<h2>Límites</h2>
+<p>Un ADR no sustituye a la documentación de diseño ni al código. Mantenerlo breve (una página). Si el contexto aún es incierto, registrar la decisión como Propuesta en lugar de forzar un Aceptado.</p>
+<h2>Relacionados</h2>
+<p>Deuda técnica, atributos de calidad, KISS y YAGNI (para justificar la opción más simple).</p>
+</main></body></html>
