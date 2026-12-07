@@ -247,3 +247,7 @@ img { display: block; max-width: 100%; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* Enlaces de las tarjetas de skills */
+#skills .approach-card a { text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+#skills .approach-card a:hover { text-decoration-thickness: 2px; }
